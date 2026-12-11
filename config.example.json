@@ -1,0 +1,23 @@
+{
+  "sites": {
+    "silkblog": {
+      "url": "https://silkcards.com/blog/",
+      "status": 200,
+      "text": "SilkCards Blog"
+    },
+    "article": {
+      "url": "https://silkcards.com/blog/business-cards/premium-business-cards-guide/",
+      "status": 200,
+      "text": "Premium Business Cards"
+    }
+  },
+  "telegram": {
+    "max_length": 4096,
+    "max_parts": 12,
+    "bot": "7152648223:[SECRET_KEY]",
+    "recipients": [
+      59980695
+    ],
+    "failure_threshold": 1
+  }
+}

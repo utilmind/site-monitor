@@ -1,0 +1,7 @@
+config.json
+monitor.log
+state.json
+state.json.tmp
+monitor.lock
+/site-monitor
+/site-monitor.exe
