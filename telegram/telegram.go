@@ -16,9 +16,9 @@ import (
 )
 
 type Client struct {
-	Bot       string `json:"bot"`
-	MaxLength int    `json:"max_length"`
-	MaxParts  int    `json:"max_parts"`
+	Bot       string `json:"bot" toml:"bot"`
+	MaxLength int    `json:"max_length" toml:"max_length"`
+	MaxParts  int    `json:"max_parts" toml:"max_parts"`
 }
 
 var token = regexp.MustCompile(`^[0-9]+:[A-Za-z0-9_-]+$`)

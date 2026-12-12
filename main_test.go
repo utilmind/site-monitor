@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -50,5 +51,30 @@ func TestRunAcrossRestarts(t *testing.T) {
 	st.observe("example", c.Sites["example"], "", c)
 	if len(st.Pending) != 2 || !strings.HasPrefix(st.Pending[0].Text, "DOWN") || !strings.HasPrefix(st.Pending[1].Text, "UP") {
 		t.Fatal(st)
+	}
+}
+
+func TestConfigFormats(t *testing.T) {
+	dir := t.TempDir()
+	var want config
+	for _, ext := range []string{"json", "toml"} {
+		data, err := os.ReadFile("config.example." + ext)
+		if err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(dir, "monitor."+strings.ToUpper(ext))
+		data = []byte(strings.ReplaceAll(string(data), "[BOT_ID]:[SECRET_KEY]", "100:test"))
+		if err := os.WriteFile(path, data, 0600); err != nil {
+			t.Fatal(err)
+		}
+		got, err := loadConfig(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ext == "json" {
+			want = got
+		} else if !reflect.DeepEqual(got, want) {
+			t.Fatal("TOML and JSON examples differ")
+		}
 	}
 }

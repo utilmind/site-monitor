@@ -14,7 +14,7 @@
   "telegram": {
     "max_length": 4096,
     "max_parts": 12,
-    "bot": "7152648223:[SECRET_KEY]",
+    "bot": "[BOT_ID]:[SECRET_KEY]",
     "recipients": [
       59980695
     ],

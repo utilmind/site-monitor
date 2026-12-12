@@ -1,0 +1,19 @@
+[telegram]
+bot = "[BOT_ID]:[SECRET_KEY]"
+recipients = [59980695]
+max_length = 4096
+max_parts = 12
+
+# Send a DOWN alert on the first failed check.
+failure_threshold = 1
+
+# Keep site names stable across runs to preserve their history.
+[sites.silkblog]
+url = "https://silkcards.com/blog/"
+status = 200
+text = "SilkCards Blog"
+
+[sites.article]
+url = "https://silkcards.com/blog/business-cards/premium-business-cards-guide/"
+status = 200
+text = "Premium Business Cards"

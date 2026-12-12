@@ -17,21 +17,22 @@ import (
 	"strings"
 	"time"
 
+	"github.com/pelletier/go-toml/v2"
 	"github.com/utilmind/site-monitor/telegram"
 )
 
 type site struct {
-	URL    string `json:"url"`
-	Status int    `json:"status"`
-	Text   string `json:"text"`
+	URL    string `json:"url" toml:"url"`
+	Status int    `json:"status" toml:"status"`
+	Text   string `json:"text" toml:"text"`
 }
 type config struct {
-	Sites    map[string]site `json:"sites"`
+	Sites    map[string]site `json:"sites" toml:"sites"`
 	Telegram struct {
 		telegram.Client
-		Recipients []int64 `json:"recipients"`
-		Threshold  int     `json:"failure_threshold"`
-	} `json:"telegram"`
+		Recipients []int64 `json:"recipients" toml:"recipients"`
+		Threshold  int     `json:"failure_threshold" toml:"failure_threshold"`
+	} `json:"telegram" toml:"telegram"`
 }
 
 func (c config) validate() error {
@@ -173,16 +174,29 @@ func deliver(st *state, path string, c config, logger *log.Logger) error {
 	return result
 }
 
-func run(path string) error {
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
+func loadConfig(path string) (config, error) {
 	var c config
-	if err = json.Unmarshal(b, &c); err != nil {
-		return err
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return c, err
 	}
-	if err = c.validate(); err != nil {
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".toml":
+		err = toml.Unmarshal(data, &c)
+	case ".json":
+		err = json.Unmarshal(data, &c)
+	default:
+		return c, fmt.Errorf("unsupported config extension %q (use .toml or .json)", filepath.Ext(path))
+	}
+	if err != nil {
+		return c, fmt.Errorf("parse %s: %w", path, err)
+	}
+	return c, c.validate()
+}
+
+func run(path string) error {
+	c, err := loadConfig(path)
+	if err != nil {
 		return err
 	}
 	dir := filepath.Dir(path)
@@ -199,7 +213,7 @@ func run(path string) error {
 	logger := log.New(file, "", log.Ldate|log.Ltime|log.LUTC)
 	statePath := filepath.Join(dir, "state.json")
 	st := state{Sites: map[string]health{}}
-	b, err = os.ReadFile(statePath)
+	b, err := os.ReadFile(statePath)
 	if err == nil {
 		if err = json.Unmarshal(b, &st); err != nil {
 			return fmt.Errorf("invalid state.json: %w", err)
@@ -237,7 +251,7 @@ func run(path string) error {
 }
 
 func main() {
-	path := flag.String("config", "config.json", "path to JSON configuration")
+	path := flag.String("config", "config.toml", "path to TOML or JSON configuration")
 	flag.Parse()
 	if err := run(*path); err != nil {
 		fmt.Fprintln(os.Stderr, err)
