@@ -14,6 +14,7 @@ func htmlChunks(input string, limit, parts int) ([]string, error) {
 	var stack []tag
 	var out []string
 	var buf strings.Builder
+
 	count := 0
 	flush := func() {
 		for i := len(stack) - 1; i >= 0; i-- {
@@ -26,6 +27,7 @@ func htmlChunks(input string, limit, parts int) ([]string, error) {
 		}
 		count = 0
 	}
+
 	dec := xml.NewDecoder(strings.NewReader(input))
 	for {
 		start := dec.InputOffset()
@@ -36,6 +38,7 @@ func htmlChunks(input string, limit, parts int) ([]string, error) {
 		if err != nil {
 			return nil, errors.New("invalid Telegram HTML")
 		}
+
 		switch v := tok.(type) {
 		case xml.StartElement:
 			raw := input[start:dec.InputOffset()]
@@ -59,6 +62,7 @@ func htmlChunks(input string, limit, parts int) ([]string, error) {
 			return nil, errors.New("unsupported Telegram HTML markup")
 		}
 	}
+
 	if count > 0 {
 		flush()
 	}

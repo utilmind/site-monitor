@@ -75,6 +75,7 @@ func (c Client) send(ctx context.Context, text string, html bool, chats []int64)
 	if !utf8.ValidString(text) || strings.TrimSpace(text) == "" || len(chats) == 0 {
 		return errors.New("nonempty UTF-8 text and recipients required")
 	}
+
 	chunks := split(text, c.MaxLength, c.MaxParts)
 	if html {
 		var err error
@@ -106,6 +107,7 @@ func (c Client) post(ctx context.Context, text string, id int64, html bool) erro
 	if err != nil {
 		return err
 	}
+
 	req, err := http.NewRequestWithContext(ctx, "POST", "https://api.telegram.org/bot"+c.Bot+"/sendMessage", bytes.NewReader(body))
 	if err != nil {
 		return errors.New("invalid Telegram request")
@@ -115,6 +117,7 @@ func (c Client) post(ctx context.Context, text string, id int64, html bool) erro
 	if err != nil {
 		return errors.New("Telegram connection failed")
 	}
+
 	defer resp.Body.Close()
 	var status struct {
 		OK        bool
